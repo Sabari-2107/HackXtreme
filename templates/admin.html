@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Admin Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>🚀 Admin Security Dashboard</h2>
+
+    <div class="card">
+        <h3>📊 Login Activity Chart</h3>
+        <canvas id="chart"></canvas>
+    </div>
+
+    <div class="card">
+    <h3>📋 Logs</h3>
+
+    {% if logs %}
+        <ul>
+            {% for log in logs %}
+            <li>
+                {{ log.username }} | {{ log.time }} | {{ log.status }} | {{ log.ip }}
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No logs available</p>
+    {% endif %}
+</div>
+
+    <div class="card">
+    <h3>⚠ ML Detected Anomalies</h3>
+
+    {% if anomalies %}
+        <ul>
+            {% for a in anomalies %}
+            <li style="color:red;">
+                🚨 ATTACK → {{ a.username }} | {{ a.time }} | IP: {{ a.ip }}
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p style="color:lightgreen;">✅ No suspicious activity</p>
+    {% endif %}
+</div>
+    </div>
+    <script>
+        const logs = JSON.parse('{{ logs | tojson | safe }}');
+
+        const labels = logs.map(log => log[2]); // time
+        const data = logs.map((_, i) => i + 1);
+
+        new Chart(document.getElementById("chart"), {
+            type: "line",
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "Login Attempts",
+                    data: data,
+                    borderWidth: 2
+                }]
+            }
+        });
+    </script>
+    <script>
+        const anomalies = JSON.parse('{{ anomalies | tojson | safe }}');
+
+        if (anomalies.length > 0) {
+            alert("🚨 WARNING: Brute-force attack detected!");
+        }
+    </script>
+<a href="/logout" style="color:red;">Logout</a>
+
+</body>
+
+</html>
